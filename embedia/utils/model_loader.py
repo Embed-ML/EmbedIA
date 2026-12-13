@@ -1,5 +1,3 @@
-import tensorflow as tf
-from embedia.utils.converters import torch, onnx, tflite
 from enum import Enum
 
 
@@ -31,7 +29,7 @@ class ModelLoader:
             ModelFormat: An enumeration value representing the format of the
             model file.
         """
-        extension = filename.split('.')[-1]
+        extension = str(filename).rsplit('.', 1)[-1].lower()
 
         if extension == 'h5' or extension == 'pb':
             return ModelFormat.TF_KERAS
@@ -57,6 +55,7 @@ class ModelLoader:
         """
 
         # Convert the ONNX model to TensorFlow format
+        from embedia.utils.converters import onnx
         return onnx.convert_to_tf(onnx_model)
 
 
@@ -72,6 +71,7 @@ class ModelLoader:
             tf.keras.Model: The converted TensorFlow/Keras model.
         """
 
+        from embedia.utils.converters import torch
         return torch.convert_to_tf(pt_model)
 
     @staticmethod
@@ -99,6 +99,7 @@ class ModelLoader:
         # ])
 
         # Convierte el modelo .tflite a un modelo estándar de TensorFlow/Keras
+        import tensorflow as tf
         converter = tf.lite.TFLiteConverter.from_interpreter(interpreter)
         model = converter.convert()
 
@@ -107,7 +108,7 @@ class ModelLoader:
     @staticmethod
     def load_model(filename):
         """
-        Loads a model from a file and returns it in TensorFlow/Keras format.
+        Load a model, returning ModelData for ONNX and Keras for other formats.
 
         Args:
             filename (str): The name of the model file.
@@ -120,26 +121,27 @@ class ModelLoader:
 
         # Convert the model to TensorFlow/Keras format
         if format == ModelFormat.TF_KERAS:
+            import tensorflow as tf
             # The model is already in TensorFlow/Keras format
             model = tf.keras.models.load_model(filename, compile=False)
 
         elif format == ModelFormat.PYTORCH:
+            from embedia.utils.converters import torch
             # Load the PyTorch model
             src_model = torch.load_model(filename)
             # convert to TensorFlow/Keras format
             model = torch.convert_to_tf(src_model)
 
         elif format == ModelFormat.TFLITE:
+            from embedia.utils.converters import tflite
             # Load the TFLite model
             src_model = tflite.load_model(filename)
             # convert to TensorFlow/Keras format
             model = tflite.convert_to_tf(src_model)
 
         elif format == ModelFormat.ONNX:
-            # Load the ONNX model
-            src_model = onnx.load_model(filename)
-            # convert to TensorFlow/Keras format
-            model = onnx.convert_to_tf(src_model)
+            from embedia.model_import import OnnxImporter
+            model = OnnxImporter().import_model(filename)
         else:
             raise ValueError("Unknown model format")
 

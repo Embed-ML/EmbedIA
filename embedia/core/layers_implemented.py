@@ -146,3 +146,11 @@ try:
     })
 except:
     diagnostics.warn("'larq' package is not installed. Certain features requiring binary neural networks may not work.")
+
+from embedia.model_data import DenseData, ActivationData
+from embedia.wrappers.data import DenseDataWrapper, ActivationDataWrapper
+
+dict_layers.update({
+    DenseData: (Dense, DenseDataWrapper),
+    ActivationData: (Activation, ActivationDataWrapper),
+})

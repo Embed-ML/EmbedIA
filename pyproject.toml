@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "embedia"
+dynamic = ["version"]
+description = "EmbedIA - Machine Learning Framework for Microcontrollers"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "BSD-3-Clause"}
+authors = [
+    {name = "Cesar Estrebou"}
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Embedded Systems",
+]
+dependencies = [
+    "numpy>=1.20.0",
+    "regex",
+    "scikit-learn>=0.24.0",
+    "prettytable",
+    "matplotlib"
+]
+
+[project.optional-dependencies]
+onnx = ["protobuf>=4"]
+tensorflow = ["tensorflow>=2.4.0"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["embedia*"]
+exclude = ["embedia tests*"]
+
+[tool.setuptools.package-data]
+embedia = [
+    "**/*.c",
+    "**/*.h",
+    "**/*.hpp",
+    "**/*.dot",
+    "**/*.txt"
+]
+
+[tool.setuptools.dynamic]
+version = {attr = "embedia.__version__.__version__"}

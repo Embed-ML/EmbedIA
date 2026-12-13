@@ -32,6 +32,11 @@ class ModelFactory:
             ValueError: If the provided model_object is not in the TensorFlow or scikit-learn module.
         """
 
+        from embedia.model_data import ModelData
+        if isinstance(model_object, ModelData):
+            from embedia.models.data_model import DataModel
+            return DataModel(model_object, options)
+
         if isinstance(model_object, DummyModel):
             return EmbediaModel(model_object, options)
 
